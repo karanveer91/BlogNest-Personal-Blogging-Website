@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock title %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to continue to BlogNest.</p>
+
+    <form method="POST">
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input
+          type="text"
+          class="form-control"
+          name="username"
+          id="username"
+          placeholder="Enter your username"
+          required
+        />
+      </div>
+      <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control"
+          name="password"
+          id="password"
+          placeholder="Enter your password"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-accent w-100">Sign in</button>
+    </form>
+
+    <p class="text-center mt-4 mb-0 text-muted" style="font-size: 0.9rem">
+      Don't have an account?
+      <a href="/register" style="color: var(--accent); font-weight: 600">Sign up</a>
+    </p>
+  </div>
+</div>
+{% endblock content %}

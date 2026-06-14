@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Write{% endblock title %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="form-card">
+    <h1>Write a new post</h1>
+
+    <form method="POST">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input
+          type="text"
+          name="title"
+          class="form-control"
+          id="title"
+          placeholder="Give your post a title"
+          required
+        />
+      </div>
+
+      <div class="mb-4">
+        <label for="description" class="form-label">Content</label>
+        <textarea
+          name="description"
+          class="form-control"
+          id="description"
+          rows="12"
+          placeholder="Write your story here..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-accent">Publish</button>
+        <a href="/" class="btn btn-outline-accent">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}

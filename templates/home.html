@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock title %}
+
+{% block content %}
+<div class="container">
+  <section class="page-hero">
+    <h1>Latest stories</h1>
+    <p>Discover thoughts, ideas, and writing from our community.</p>
+  </section>
+
+  {% if all_blog %}
+  <div class="blog-grid">
+    {% for blog in all_blog %}
+    <article class="blog-card">
+      <div class="blog-card-accent"></div>
+      <div class="blog-card-body">
+        <h2 class="blog-card-title">{{ blog.title }}</h2>
+        <p class="blog-card-text">{{ blog.description }}</p>
+        <div class="blog-card-meta">
+          By <strong>{{ blog.author }}</strong>
+          {% if blog.create_at %}
+          &middot; {{ blog.create_at.strftime('%b %d, %Y') }}
+          {% endif %}
+        </div>
+        <a href="/blog/{{ blog.id }}" class="btn btn-outline-accent btn-sm mt-auto align-self-start">Read more</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No posts yet</h3>
+    <p>Be the first to share something with the world.</p>
+    {% if "user" in session %}
+    <a href="/create-blog" class="btn btn-accent">Write your first post</a>
+    {% else %}
+    <a href="/register" class="btn btn-accent">Get started</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock content %}
