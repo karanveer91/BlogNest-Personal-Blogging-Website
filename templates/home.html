@@ -4,40 +4,71 @@
 
 {% block content %}
 <div class="container">
-  <section class="page-hero">
-    <h1>Latest stories</h1>
+  <section class="page-hero" aria-labelledby="home-heading">
+    <h1 id="home-heading">Latest stories</h1>
     <p>Discover thoughts, ideas, and writing from our community.</p>
   </section>
 
   {% if all_blog %}
-  <div class="blog-grid">
-    {% for blog in all_blog %}
-    <article class="blog-card">
-      <div class="blog-card-accent"></div>
-      <div class="blog-card-body">
-        <h2 class="blog-card-title">{{ blog.title }}</h2>
-        <p class="blog-card-text">{{ blog.description }}</p>
-        <div class="blog-card-meta">
-          By <strong>{{ blog.author }}</strong>
-          {% if blog.create_at %}
-          &middot; {{ blog.create_at.strftime('%b %d, %Y') }}
-          {% endif %}
+  <section aria-labelledby="posts-heading" data-speakable>
+    <h2 id="posts-heading" class="visually-hidden">All blog posts</h2>
+    <div class="blog-grid" role="list">
+      {% for blog in all_blog %}
+      <article class="blog-card" role="listitem" aria-labelledby="post-title-{{ blog.id }}">
+        <div class="blog-card-accent" aria-hidden="true"></div>
+        <div class="blog-card-body">
+          <h3 id="post-title-{{ blog.id }}" class="blog-card-title">{{ blog.title }}</h3>
+          <p class="blog-card-text">{{ blog.description }}</p>
+          <p class="blog-card-meta">
+            By <strong>{{ blog.author }}</strong>
+            {% if blog.create_at %}
+            &middot;
+            <time datetime="{{ blog.create_at.strftime('%Y-%m-%d') }}">
+              {{ blog.create_at.strftime('%B %d, %Y') }}
+            </time>
+            {% endif %}
+          </p>
+          <div class="d-flex flex-wrap gap-2 mt-auto align-self-start" role="group" aria-label="Actions for {{ blog.title }}">
+            <a
+              href="/blog/{{ blog.id }}"
+              class="btn btn-outline-accent btn-sm"
+              aria-label="Read full post: {{ blog.title }}"
+            >Read more</a>
+            {% if "user" in session and blog.author == session["user"] %}
+            <a
+              href="{{ url_for('edit_blog', blog_id=blog.id) }}"
+              class="btn btn-outline-accent btn-sm"
+              aria-label="Edit post: {{ blog.title }}"
+            >Edit</a>
+            <form
+              method="POST"
+              action="{{ url_for('delete_blog', blog_id=blog.id) }}"
+              class="d-inline"
+              onsubmit="return confirm('Delete the post titled {{ blog.title }}? This cannot be undone.');"
+            >
+              <button
+                type="submit"
+                class="btn btn-danger-outline btn-sm"
+                aria-label="Delete post: {{ blog.title }}"
+              >Delete</button>
+            </form>
+            {% endif %}
+          </div>
         </div>
-        <a href="/blog/{{ blog.id }}" class="btn btn-outline-accent btn-sm mt-auto align-self-start">Read more</a>
-      </div>
-    </article>
-    {% endfor %}
-  </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
   {% else %}
-  <div class="empty-state">
-    <h3>No posts yet</h3>
+  <section class="empty-state" aria-labelledby="empty-heading">
+    <h2 id="empty-heading">No posts yet</h2>
     <p>Be the first to share something with the world.</p>
     {% if "user" in session %}
     <a href="/create-blog" class="btn btn-accent">Write your first post</a>
     {% else %}
     <a href="/register" class="btn btn-accent">Get started</a>
     {% endif %}
-  </div>
+  </section>
   {% endif %}
 </div>
 {% endblock content %}

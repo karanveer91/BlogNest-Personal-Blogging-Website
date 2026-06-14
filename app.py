@@ -1,9 +1,21 @@
-from flask import Flask, render_template, request, redirect, session, flash
+from functools import wraps
+
+from flask import Flask, render_template, request, redirect, session, flash, url_for
 from flask_sqlalchemy import  SQLAlchemy
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash 
 
 app = Flask(__name__)
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user" not in session:
+            flash("Please log in to continue.", "error")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped_view
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///blog.db'
 app.config['SECRET_KEY']= 'VANSHH'
@@ -73,6 +85,7 @@ def logout():
     return redirect("/login")
 
 @app.route("/create-blog", methods = ["post","GET"])
+@login_required
 def create_blog():
     if request.method == "POST":
         title = request.form.get("title")
@@ -80,7 +93,8 @@ def create_blog():
         new_blog = Blog(title = title, description = description, author = session["user"])
         db.session.add(new_blog)
         db.session.commit()
-        return redirect(f"/blog/{new_blog.id}")
+        flash("Your post has been published.", "success")
+        return redirect(url_for("read_blog", blog_id=new_blog.id))
 
     return render_template("create_blog.html")
 
@@ -88,6 +102,38 @@ def create_blog():
 def read_blog(blog_id):
     blog = Blog.query.get_or_404(blog_id)
     return render_template("blog_detail.html", blog=blog)
+
+@app.route("/blog/<int:blog_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_blog(blog_id):
+    blog = Blog.query.get_or_404(blog_id)
+
+    if blog.author != session["user"]:
+        flash("You can only edit your own posts.", "error")
+        return redirect(url_for("read_blog", blog_id=blog_id))
+
+    if request.method == "POST":
+        blog.title = request.form.get("title")
+        blog.description = request.form.get("description")
+        db.session.commit()
+        flash("Your post has been updated and published.", "success")
+        return redirect(url_for("read_blog", blog_id=blog_id))
+
+    return render_template("edit_blog.html", blog=blog)
+
+@app.route("/blog/<int:blog_id>/delete", methods=["POST"])
+@login_required
+def delete_blog(blog_id):
+    blog = Blog.query.get_or_404(blog_id)
+
+    if blog.author != session["user"]:
+        flash("You can only delete your own posts.", "error")
+        return redirect(url_for("read_blog", blog_id=blog_id))
+
+    db.session.delete(blog)
+    db.session.commit()
+    flash("Your post has been deleted.", "success")
+    return redirect(url_for("home"))
 
 
 
@@ -99,4 +145,3 @@ def read_blog(blog_id):
 if __name__ == "__main__":
     app.run(debug=True)
 
-    

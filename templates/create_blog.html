@@ -4,32 +4,42 @@
 
 {% block content %}
 <div class="container py-4">
-  <div class="form-card">
-    <h1>Write a new post</h1>
+  <div class="form-card" data-speakable>
+    <h1 id="write-heading">Write a new post</h1>
+    <p id="write-help" class="text-muted mb-4">
+      Enter a title and the full text of your story. Required fields are marked.
+    </p>
 
-    <form method="POST">
+    <form method="POST" aria-labelledby="write-heading" aria-describedby="write-help">
       <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
+        <label for="title" class="form-label">Title <span class="required-mark" aria-hidden="true">*</span></label>
         <input
           type="text"
           name="title"
           class="form-control"
           id="title"
           placeholder="Give your post a title"
+          autocomplete="off"
+          aria-required="true"
           required
         />
       </div>
 
       <div class="mb-4">
-        <label for="description" class="form-label">Content</label>
+        <label for="description" class="form-label">Content <span class="required-mark" aria-hidden="true">*</span></label>
         <textarea
           name="description"
           class="form-control"
           id="description"
           rows="12"
           placeholder="Write your story here..."
+          aria-required="true"
+          aria-describedby="content-help"
           required
         ></textarea>
+        <div id="content-help" class="form-text">
+          You can type or paste your full blog post here. Screen readers will read this field as you write.
+        </div>
       </div>
 
       <div class="d-flex gap-2">

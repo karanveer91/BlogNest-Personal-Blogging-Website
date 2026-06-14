@@ -4,11 +4,11 @@
 
 {% block content %}
 <div class="auth-wrapper">
-  <div class="auth-card">
-    <h1>Welcome back</h1>
-    <p class="subtitle">Sign in to continue to BlogNest.</p>
+  <div class="auth-card" data-speakable>
+    <h1 id="login-heading">Welcome back</h1>
+    <p id="login-help" class="subtitle">Sign in to continue to BlogNest.</p>
 
-    <form method="POST">
+    <form method="POST" aria-labelledby="login-heading" aria-describedby="login-help">
       <div class="mb-3">
         <label for="username" class="form-label">Username</label>
         <input
@@ -17,6 +17,8 @@
           name="username"
           id="username"
           placeholder="Enter your username"
+          autocomplete="username"
+          aria-required="true"
           required
         />
       </div>
@@ -28,15 +30,17 @@
           name="password"
           id="password"
           placeholder="Enter your password"
+          autocomplete="current-password"
+          aria-required="true"
           required
         />
       </div>
       <button type="submit" class="btn btn-accent w-100">Sign in</button>
     </form>
 
-    <p class="text-center mt-4 mb-0 text-muted" style="font-size: 0.9rem">
+    <p class="text-center mt-4 mb-0 text-muted auth-footer-text">
       Don't have an account?
-      <a href="/register" style="color: var(--accent); font-weight: 600">Sign up</a>
+      <a href="/register" class="auth-link">Sign up</a>
     </p>
   </div>
 </div>
